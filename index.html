@@ -772,6 +772,35 @@
     (function () {
       const DEALER_PIN = '1407';
       const PEER_PREFIX = 'dealer-chamber-mk7-';
+      const PEER_CONFIG = {
+        config: {
+          iceServers: [
+            {
+              urls: "stun:stun.relay.metered.ca:80",
+            },
+            {
+              urls: "turn:global.relay.metered.ca:80",
+              username: "707f57d5cba9acd8b9c33fe7",
+              credential: "noW3ShHAayxq+xRn",
+            },
+            {
+              urls: "turn:global.relay.metered.ca:80?transport=tcp",
+              username: "707f57d5cba9acd8b9c33fe7",
+              credential: "noW3ShHAayxq+xRn",
+            },
+            {
+              urls: "turn:global.relay.metered.ca:443",
+              username: "707f57d5cba9acd8b9c33fe7",
+              credential: "noW3ShHAayxq+xRn",
+            },
+            {
+              urls: "turns:global.relay.metered.ca:443?transport=tcp",
+              username: "707f57d5cba9acd8b9c33fe7",
+              credential: "noW3ShHAayxq+xRn",
+            },
+          ],
+        },
+      };
       const GLITCH_CHARS = '▓▒░█#%@!?';
       const DELAY_MAP = {
         fast:   { ring: 850,  scan: 800,  beat: 80,  shotGlitch: 560 },
@@ -1291,7 +1320,7 @@
           }
           try {
             if (myRole === 'dealer') {
-              peer = new window.Peer(PEER_PREFIX + roomCode);
+              peer = new window.Peer(PEER_PREFIX + roomCode, PEER_CONFIG);
               peer.on('open', () => { webrtcReady = true; webrtcStatusText = 'P2P ONLINE'; updateConnBadge(); });
               peer.on('connection', (conn) => {
                 conn.on('data', (data) => {
@@ -1312,7 +1341,7 @@
               });
               peer.on('error', () => { webrtcStatusText = 'LOCAL TABS'; updateConnBadge(); });
             } else {
-              peer = new window.Peer();
+              peer = new window.Peer(undefined, PEER_CONFIG);
               peer.on('open', () => {
                 hostConn = peer.connect(PEER_PREFIX + roomCode, { reliable: true });
                 hostConn.on('open', () => {
